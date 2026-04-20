@@ -1,0 +1,205 @@
+* CMOS Inverter + RS232 Level Shifter + Voltage Divider
+* Input: 5V pulse
+* Output: ±3.3V swing, 30mA drive
+
+Vin in 0 PULSE(0 5 0 1n 1n 1u 2u)
+
+* Stage 1: CMOS inverter
+Vdd vdd 0 5
+M1 out in vdd vdd PMOS L=1u W=10u
+M2 out in 0 0 NMOS L=1u W=10u
+
+* Stage 2: RS232 level shifter using Universal Opamp2
+Vplus vplus 0 12
+Vminus vminus 0 -12
+XU1 out rs232 vplus vminus 0 UniversalOpamp2
+* Output node "rs232" swings ±12V depending on inverter output
+
+* Stage 3: Voltage divider to ±3.3V
+R1 rs232 vdiv 6.7k
+R2 vdiv 0 13.3k
+* Output node
+Vout vdiv 0
+
+* Load to draw ~30mA
+Rload vdiv 0 110
+
+.model NMOS NMOS (VTO=0.7 KP=200u)
+.model PMOS PMOS (VTO=-0.7 KP=100u)
+
+.tran 0 20u
+.control
+run
+plot Vin out rs232 vdiv
+.endc
+.end
+
+
+Version 4
+SHEET 1 1000 800
+
+* =========================
+* INPUT PULSE (0-5V)
+* =========================
+V1 IN 0 PULSE(0 5 0 1u 1u 5u 10u)
+
+* =========================
+* CMOS INVERTER (Stage 1)
+* =========================
+VDD VDD 0 DC 5
+
+M1 OUT1 IN VDD VDD PMOS
+M2 OUT1 IN 0 0 NMOS
+
+.model NMOS NMOS (VTO=1 KP=200u)
+.model PMOS PMOS (VTO=-1 KP=100u)
+
+* =========================
+* RS232 DRIVER (Stage 2)
+* Comparator + Push-Pull
+* =========================
+
+VCC VCC 0 DC 12
+VEE VEE 0 DC -12
+
+* Comparator (behavioral)
+E1 COMP 0 OUT1 0 100
+
+* Push-pull stage for current drive
+Q1 OUT2 COMP VCC NPN
+Q2 OUT2 COMP VEE PNP
+
+.model NPN NPN (BF=100)
+.model PNP PNP (BF=100)
+
+* Bias resistors
+R1 COMP VCC 10k
+R2 COMP VEE 10k
+
+* =========================
+* LEVEL SCALING (Stage 3)
+* Buffered divider
+* =========================
+
+R3 OUT2 NODE3 3k
+R4 NODE3 0 6k
+
+* Buffer (emitter follower)
+Q3 OUT3 NODE3 0 NPN
+
+* Load (~30mA at 3.3V → ~110Ω)
+RLOAD OUT3 0 110
+
+* =========================
+* SIMULATION
+* =========================
+.tran 0 50u
+.backanno
+.end
+
+
+Version 4
+SHEET 1 880 680
+WIRE 128 0 32 0
+WIRE 352 0 208 0
+WIRE 448 0 352 0
+WIRE 32 64 32 0
+WIRE 32 160 32 144
+WIRE 128 160 128 0
+WIRE 128 160 32 160
+WIRE 208 160 128 160
+WIRE 352 160 352 0
+WIRE 448 160 448 0
+WIRE 448 160 352 160
+WIRE 32 256 32 240
+WIRE 128 288 128 160
+WIRE 208 288 208 160
+WIRE 128 400 128 368
+WIRE 208 400 208 368
+FLAG 32 256 0
+FLAG 128 400 0
+FLAG 208 400 0
+FLAG 544 112 0
+FLAG 352 240 0
+SYMBOL nmos 128 288 R0
+SYMATTR InstName M1
+SYMBOL pmos 128 0 R0
+SYMATTR InstName M2
+SYMBOL voltage 32 64 R0
+SYMATTR InstName V1
+SYMATTR Value PULSE(0 5 1m 1n 1n 10m 20m)
+SYMBOL Opamps\\UniversalOpamp2 352 64 R0
+SYMATTR InstName U1
+SYMBOL voltage 448 0 R0
+SYMATTR InstName V2
+SYMATTR Value 15
+SYMBOL voltage 448 160 R0
+SYMATTR InstName V3
+SYMATTR Value -15
+SYMBOL res 528 16 R0
+SYMATTR InstName R1
+SYMATTR Value 290
+SYMBOL res 528 112 R0
+SYMATTR InstName R2
+SYMATTR Value 110
+TEXT -56 352 Left 0 !.tran 0 50m 0
+
+
+
+
+
+Version 4
+SHEET 1 880 680
+WIRE -128 0 -192 0
+WIRE 32 0 -64 0
+WIRE 160 0 112 0
+WIRE 352 0 304 0
+WIRE 512 0 464 0
+WIRE -192 64 -192 0
+WIRE -192 160 -192 144
+WIRE -64 160 -128 160
+WIRE -192 160 -256 160
+WIRE 32 160 -64 160
+WIRE 160 160 32 160
+WIRE 304 160 160 160
+WIRE 464 160 304 160
+WIRE 512 160 464 160
+WIRE -192 256 -192 240
+WIRE -64 288 -64 160
+WIRE 32 288 32 160
+WIRE -64 400 -64 368
+WIRE 32 400 32 368
+FLAG -192 256 0
+FLAG -64 400 0
+FLAG 32 400 0
+FLAG 600 112 0
+FLAG 304 240 0
+SYMBOL nmos -64 288 R0
+SYMATTR InstName M1
+SYMBOL pmos -64 0 R0
+SYMATTR InstName M2
+SYMBOL voltage -192 64 R0
+SYMATTR InstName Vin
+SYMATTR Value PULSE(0 5 1m 1n 1n 10m 20m)
+SYMBOL Opamps\\UniversalOpamp2 160 64 R0
+SYMATTR InstName U1
+SYMATTR Value2 level=2
+SYMBOL voltage 304 0 R0
+SYMATTR InstName Vpos
+SYMATTR Value 15
+SYMBOL voltage 304 160 R0
+SYMATTR InstName Vneg
+SYMATTR Value -15
+SYMBOL res 448 16 R0
+SYMATTR InstName R1
+SYMATTR Value 2.6k
+SYMBOL res 448 112 R0
+SYMATTR InstName R2
+SYMATTR Value 1k
+SYMBOL Opamps\\UniversalOpamp2 560 64 R0
+SYMATTR InstName U2
+SYMATTR Value2 level=2
+TEXT -56 450 Left 0 !.tran 50m
+TEXT -56 480 Left 0 !.model NMOS NMOS(Vto=2)
+TEXT -56 510 Left 0 !.model PMOS PMOS(Vto=-2)
+
